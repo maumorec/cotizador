@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cotizador</title>
+<style>
+  body { font-family: Arial; }
+  table { border-collapse: collapse; margin-top: 20px; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+  .editable { background-color: #c6efce; }
+</style>
+</head>
+<body>
+
+<table>
+<tr>
+  <th>Tratamiento</th>
+  <th class="editable">Duración (min)</th>
+  <th>Mínimo sesión</th>
+  <th class="editable">Sesiones</th>
+  <th>Mínimo tratamiento</th>
+  <th>Ideal sesión</th>
+  <th>Ideal tratamiento</th>
+</tr>
+
+<tr>
+  <td>
+    <select id="tratamiento" onchange="cargarDuracion()">
+      {% for t, d in tratamientos.items() %}
+        <option value="{{ d }}">{{ t }}</option>
+      {% endfor %}
+    </select>
+  </td>
+
+  <td><input id="duracion" type="number" class="editable"></td>
+  <td id="min_sesion"></td>
+  <td><input id="sesiones" type="number" value="1" class="editable"></td>
+  <td id="min_trat"></td>
+  <td id="ideal_sesion"></td>
+  <td id="ideal_trat"></td>
+</tr>
+</table>
+
+<button onclick="calcular()">Calcular</button>
+
+<script>
+function cargarDuracion() {
+  document.getElementById("duracion").value =
+    document.getElementById("tratamiento").value;
+}
+
+function calcular() {
+  fetch("/calcular", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      duracion: document.getElementById("duracion").value,
+      sesiones: document.getElementById("sesiones").value
+    })
+  })
+  .then(r => r.json())
+  .then(d => {
+    min_sesion.innerText = d.minimo_por_sesion.toLocaleString();
+    ideal_sesion.innerText = d.ideal_por_sesion.toLocaleString();
+    min_trat.innerText = d.minimo_tratamiento.toLocaleString();
+    ideal_trat.innerText = d.ideal_tratamiento.toLocaleString();
+  });
+}
+</script>
+
+</body>
+</html>
